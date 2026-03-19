@@ -82,7 +82,7 @@ This repository does not include credentials or private data.
 In production, secrets are loaded from Google Secret Manager through the GCP_SECRET_NAME environment variable.
 
 Expected secret structure:
-
+```bash
 {
   "notion": {
     "token": "...",
@@ -101,7 +101,7 @@ Expected secret structure:
     "service_account": {}
   }
 }
-
+```
 ---
 
 ## ENVIRONMENT VARIABLES
@@ -124,21 +124,22 @@ Notes:
 - Real integrations still require valid credentials and external service access.
 
 ## DRY RUN MODE
-This allows safe local testing without requiring external services.
+### What it does
 
-You can run the application without external integrations by setting:
+Skips or simulates certain write operations (e.g. creating records or folders)
+Allows testing of control flow and routing logic
+
+### Current limitations
+It does not fully mock all integrations
+
+Some flows still require valid configuration (e.g. Gmail credentials or Notion access)
+
+External services may still be contacted for reading data
+
+DRY_RUN should be considered a partial simulation mode, not a full offline environment.
 
 DRY_RUN=1
 
-In this mode:
-- No data is written to Google Drive or Notion
-- Actions are logged instead of executed
-- Local files are used instead of GCS
-
-Note:
-- The `email-to-notion` flow is fully simulated
-- The `notion-to-drive` flow still requires access to Notion to fetch clients
----
 
 ## RUN LOCALLY
 
@@ -181,6 +182,15 @@ POST /run/email-to-notion
 POST /run/notion-to-drive
 POST /run/all
 
+---
+
+## KNOWN LIMITATIONS
+
+- DRY_RUN is not a full end-to-end simulation
+- Some flows require external credentials even in test mode
+- Email parsing assumes relatively consistent input format
+- Error handling is minimal and not fully standardized
+- No automated test suite included
 ---
 
 ## DISCLAIMER
